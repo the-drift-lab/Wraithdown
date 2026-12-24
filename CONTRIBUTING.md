@@ -12,7 +12,9 @@ Thank you for your interest in contributing! Here's how to get started.
 ### Building from Source
 
 ```bash
-python build_wraithdown.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
+python build_wraithdown.py  # Creates lightweight WraithDown.exe (~4 MB)
+# Or for an air-gapped single-file build with an embedded GGUF model:
+python build_wraithdown.py --bundle-model path/to/Qwen3-4B-Instruct-2507-Q4_K_S.gguf
 ```
 
 The build script embeds all web assets as PE overlay resources within the executable using .NET Framework csc.exe:
@@ -53,7 +55,7 @@ The build script embeds all web assets as PE overlay resources within the execut
 
 ### Key Components:
 1. **WebView2 Integration**: Native Windows window hosting via C# WinForms host code
-2. **Offline AI Model**: Qwen3-4B-Instruct-GGUF (Q4_K_S) embedded as PE overlay resource
+2. **Local AI Model**: Qwen3-4B-Instruct-2507-GGUF (`Q4_K_S`, ~2.22 GiB) downloaded once on first launch from Hugging Face into `%LOCALAPPDATA%\WraithDown\models\` (or optionally embedded via `--bundle-model`)
 3. **Streaming Backend**: llama-server provides NDJSON streaming API for real-time chat responses
 4. **Syntax Highlighting**: highlight.js v11.9.0 bundled for markdown code blocks
 5. **Math Rendering**: KaTeX library + fonts for LaTeX equation typesetting
@@ -72,7 +74,7 @@ WraithDown checks GitHub releases on first save in Settings:
 
 1. Build the executable:
    ```bash
-   python build_wraithdown.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
+   python build_wraithdown.py  # Creates lightweight WraithDown.exe (~4 MB)
    ```
 
 2. Launch and test features:

@@ -26,7 +26,7 @@ WraithDown bundles several third-party libraries with their own licenses:
 | marked.js       | latest      | MIT           | Markdown parsing for live preview     |
 
 ### Model:
-**Qwen3-4B-Instruct-2507-GGUF (Q4_K_S quantization)** — 4-billion parameter instruction-tuned model optimized for creative writing tasks. The GGUF file is embedded as a PE overlay resource within WraithDown.exe.
+**Qwen3-4B-Instruct-2507-GGUF (`Q4_K_S` quantization, ~2.22 GiB)** — 4-billion parameter instruction-tuned model downloaded once over HTTPS from [Hugging Face](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) into `%LOCALAPPDATA%\WraithDown\models\` on first launch (or optionally embedded via `--bundle-model` for air-gapped builds).
 
 ## Security Best Practices
 
@@ -37,7 +37,7 @@ WraithDown bundles several third-party libraries with their own licenses:
 4. **Offline Operation**: All features work completely disconnected from the internet
 
 ### For Developers:
-1. Use HTTPS for all network connections (update checking only)
+1. Use HTTPS for all network connections (optional first-run model download from Hugging Face and GitHub Releases update checking only)
 2. Validate user input in JavaScript before processing
 3. Sanitize markdown content to prevent XSS attacks when rendering HTML
 4. Keep dependencies up-to-date with security patches

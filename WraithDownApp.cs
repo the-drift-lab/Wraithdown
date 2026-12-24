@@ -78,8 +78,14 @@ namespace WraithDownApp
         internal static readonly string ApiKey = System.Guid.NewGuid().ToString("N");
         internal const string ModelName = "qwen3-4b";
         internal const string UiModelId = "__local__";
+        internal const string ModelFileName = "ghostwriter-qwen3-4b.gguf";
+        internal const string ModelDownloadUrl = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_S.gguf";
+        internal static volatile string Status = "initializing";
+        internal static long DownloadedBytes = 0;
+        internal static long TotalBytes = 0;
 
-        // Extracts the embedded GGUF on first run and starts a managed llama-server child process.
+        // Ensures the Ghostwriter GGUF is available (cached, embedded overlay, or one-time
+        // Hugging Face download on first run) and starts a managed llama-server child process.
         internal static void EnsureRunning()
         {
             // Clean up stale llama-server processes from previous runs (crashes, forced kills).
@@ -91,7 +97,7 @@ namespace WraithDownApp
             }
             catch { }
 
-            string modelPath = EnsureModelExtracted();
+            string modelPath = EnsureModelAvailable();
             if (string.IsNullOrEmpty(modelPath)) return;
 
             if (_server != null && !_server.HasExited) return;
@@ -100,10 +106,11 @@ namespace WraithDownApp
             if (port <= 0) return;
 
             string serverExe = FindLlamaServer();
-            if (string.IsNullOrEmpty(serverExe)) { Log("no llama-server binary found"); return; }
+            if (string.IsNullOrEmpty(serverExe)) { Status = "no-backend"; Log("no llama-server binary found"); return; }
 
             try
             {
+                Status = "starting";
                 var psi = new System.Diagnostics.ProcessStartInfo();
                 psi.FileName = serverExe;
                 psi.Arguments = "--model \"" + modelPath + "\" --host 127.0.0.1 --port " + port + " --ctx-size 8192 -ngl 99 --api-key " + ApiKey;
@@ -114,8 +121,9 @@ namespace WraithDownApp
 
                 // Wait up to ~60s for the server to become healthy.
                 for (int i = 0; i < 120 && !IsHealthy(port); i++) Thread.Sleep(500);
+                if (Port > 0) Status = "ready";
             }
-            catch (Exception ex) { Log("ghostwriter server start error: " + ex.Message); Port = 0; }
+            catch (Exception ex) { Status = "error"; Log("ghostwriter server start error: " + ex.Message); Port = 0; }
         }
 
         internal static void Stop()
@@ -181,35 +189,112 @@ namespace WraithDownApp
             }
         }
 
-        private static string EnsureModelExtracted()
+        private static string EnsureModelAvailable()
         {
             string modelsDir = Path.Combine(Program.AppDataDir, "models");
             Directory.CreateDirectory(modelsDir);
-            string modelPath = Path.Combine(modelsDir, "ghostwriter-qwen3-4b.gguf");
+            string modelPath = Path.Combine(modelsDir, ModelFileName);
 
+            // 1. Already cached locally.
             if (File.Exists(modelPath) && new FileInfo(modelPath).Length > 0) return modelPath;
 
+            // 2. Reuse existing model from previous PhantomDraft install if present.
             try
             {
-                // The GGUF is appended after the PE image as an overlay:
-                // last 8 bytes = little-endian size, before that 8 bytes = magic.
-                Log("extracting embedded Ghostwriter model...");
+                string legacyPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "PhantomDraft", "models", ModelFileName);
+                if (File.Exists(legacyPath) && new FileInfo(legacyPath).Length > 0)
+                {
+                    Log("migrating cached Ghostwriter model from legacy folder...");
+                    File.Copy(legacyPath, modelPath, true);
+                    return modelPath;
+                }
+            }
+            catch (Exception ex) { Log("legacy model migration skipped: " + ex.Message); }
+
+            // 3. Extract from PE overlay if built with --bundle-model.
+            try
+            {
                 string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 using (FileStream self = new FileStream(exePath, FileMode.Open, FileAccess.Read))
                 {
                     long modelSize = ReadOverlayModelSize(self);
-                    if (modelSize <= 0) return "";
-                    self.Seek(self.Length - modelSize - 16, SeekOrigin.Begin);
-                    using (FileStream fs = new FileStream(modelPath + ".part", FileMode.Create, FileAccess.Write))
-                        CopyLargeStream(self, fs, modelSize);
+                    if (modelSize > 0)
+                    {
+                        Status = "extracting";
+                        Log("extracting embedded Ghostwriter model...");
+                        self.Seek(self.Length - modelSize - 16, SeekOrigin.Begin);
+                        using (FileStream fs = new FileStream(modelPath + ".part", FileMode.Create, FileAccess.Write))
+                            CopyLargeStream(self, fs, modelSize);
+                        File.Delete(modelPath);
+                        File.Move(modelPath + ".part", modelPath);
+                        Log("model extracted: " + modelPath);
+                        return modelPath;
+                    }
                 }
-                File.Delete(modelPath);
-                File.Move(modelPath + ".part", modelPath);
-                Log("model extracted: " + modelPath);
             }
-            catch (Exception ex) { Log("model extraction error: " + ex.Message); return ""; }
+            catch (Exception ex) { Log("model extraction error: " + ex.Message); }
 
-            return modelPath;
+            // 4. Lightweight release build: download once from Hugging Face, then run 100% offline.
+            return DownloadModelFromHuggingFace(modelPath);
+        }
+
+        private static string DownloadModelFromHuggingFace(string modelPath)
+        {
+            string partPath = modelPath + ".part";
+            try
+            {
+                Status = "downloading";
+                DownloadedBytes = 0;
+                TotalBytes = 0;
+                Log("downloading Ghostwriter model from Hugging Face: " + ModelDownloadUrl);
+
+                // Ensure TLS 1.2 is enabled on .NET Framework 4.x.
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(ModelDownloadUrl);
+                req.Method = "GET";
+                req.AllowAutoRedirect = true;
+                req.UserAgent = "WraithDown/1.0";
+                req.Timeout = 30000;
+                req.ReadWriteTimeout = 60000;
+
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                {
+                    if ((int)resp.StatusCode < 200 || (int)resp.StatusCode >= 300)
+                    {
+                        Status = "download-failed";
+                        Log("model download HTTP error: " + resp.StatusCode);
+                        return "";
+                    }
+
+                    TotalBytes = resp.ContentLength > 0 ? resp.ContentLength : 0;
+                    using (Stream src = resp.GetResponseStream())
+                    using (FileStream dst = new FileStream(partPath, FileMode.Create, FileAccess.Write))
+                    {
+                        byte[] buffer = new byte[1024 * 1024];
+                        int read;
+                        while ((read = src.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            dst.Write(buffer, 0, read);
+                            DownloadedBytes += read;
+                        }
+                    }
+                }
+
+                if (File.Exists(modelPath)) File.Delete(modelPath);
+                File.Move(partPath, modelPath);
+                Log("model downloaded successfully: " + modelPath + " (" + DownloadedBytes + " bytes)");
+                return modelPath;
+            }
+            catch (Exception ex)
+            {
+                Status = "offline";
+                Log("model download failed (app remains usable offline): " + ex.Message);
+                try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+                return "";
+            }
         }
 
         private static string FindLlamaServer()
@@ -401,6 +486,17 @@ namespace WraithDownApp
                     List<string> models = DiscoverLocalModels();
                     string providerName = DetectProviderName();
                     WriteHttpResponse(stream, "200 OK", "application/json", Encoding.UTF8.GetBytes(_json.Serialize(new Dictionary<string, object> { { "models", models }, { "provider", providerName } })));
+                    return;
+                }
+
+                if (path == "/api/native/ghostwriter-status")
+                {
+                    WriteHttpResponse(stream, "200 OK", "application/json", Encoding.UTF8.GetBytes(_json.Serialize(new Dictionary<string, object> {
+                        { "status", GhostwriterServer.Status },
+                        { "port", GhostwriterServer.Port },
+                        { "downloadedBytes", GhostwriterServer.DownloadedBytes },
+                        { "totalBytes", GhostwriterServer.TotalBytes }
+                    })));
                     return;
                 }
 

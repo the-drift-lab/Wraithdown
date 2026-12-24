@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace PhantomDraftApp
+namespace WraithDownApp
 {
     static class Program
     {
@@ -67,7 +67,7 @@ namespace PhantomDraftApp
             Directory.CreateDirectory(userDataFolder);
         }
 
-        public static string AppDataDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PhantomDraft"); } }
+        public static string AppDataDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WraithDown"); } }
     }
 
     static class GhostwriterServer
@@ -263,7 +263,7 @@ namespace PhantomDraftApp
             Text = "WraithDown — Markdown Studio with Ghostwriter";
             Width = 1400; Height = 950;
             StartPosition = FormStartPosition.CenterScreen;
-            try { var ico = typeof(MainForm).Assembly.GetManifestResourceStream("phantomdraft.ico"); if (ico != null) Icon = new Icon(ico); else Icon = new Icon(typeof(MainForm), "phantomdraft.ico"); } catch { Icon = SystemIcons.Application; }
+            try { var ico = typeof(MainForm).Assembly.GetManifestResourceStream("wraithdown.ico"); if (ico != null) Icon = new Icon(ico); else Icon = new Icon(typeof(MainForm), "wraithdown.ico"); } catch { Icon = SystemIcons.Application; }
 
             webView = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = DockStyle.Fill };
             Controls.Add(webView);
@@ -271,7 +271,7 @@ namespace PhantomDraftApp
             httpServer = new LocalHttpBridge();
             serverPort = httpServer.Start();
 
-            string url = "http://127.0.0.1:" + serverPort + "/phantomdraft.html";
+            string url = "http://127.0.0.1:" + serverPort + "/wraithdown.html";
 
             FormClosed += delegate { GhostwriterServer.Stop(); };
 
@@ -404,9 +404,9 @@ namespace PhantomDraftApp
                     return;
                 }
 
-                if (path.StartsWith("/phantomdraft.html") || path == "/")
+                if (path.StartsWith("/wraithdown.html") || path == "/")
                 {
-                    ServeEmbeddedResource(stream, "phantomdraft.html", "text/html; charset=utf-8");
+                    ServeEmbeddedResource(stream, "wraithdown.html", "text/html; charset=utf-8");
                     return;
                 }
 
@@ -447,7 +447,7 @@ namespace PhantomDraftApp
             catch { }
         }
 
-        static readonly string LibraryDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Phantom Draft Library");
+        static readonly string LibraryDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WraithDown Library");
 
         private static string ContentTypeFor(string ext)
         {
@@ -596,7 +596,7 @@ namespace PhantomDraftApp
                 if (string.IsNullOrWhiteSpace(title)) title = "document";
                 foreach (char c in Path.GetInvalidFileNameChars()) title = title.Replace(c, '_');
 
-                string workDir = Path.Combine(Path.GetTempPath(), "phantomdraft_export");
+                string workDir = Path.Combine(Path.GetTempPath(), "wraithdown_export");
                 Directory.CreateDirectory(workDir);
                 string mdFile = Path.Combine(workDir, title + ".md");
                 string outFile = Path.Combine(workDir, title + "." + format);

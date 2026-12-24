@@ -22,8 +22,8 @@ def build_exe() -> str:
         "/win32icon:" + os.path.join(ROOT_DIR, 'wraithdown.ico'),
         "/reference:" + os.path.join(ROOT_DIR, 'Microsoft.Web.WebView2.WinForms.dll'),
         "/reference:" + os.path.join(ROOT_DIR, 'Microsoft.Web.WebView2.Core.dll'),
-        "/resource:" + os.path.join(ROOT_DIR, 'phantomdraft.html') + ",phantomdraft.html",
-        "/resource:" + os.path.join(ROOT_DIR, 'wraithdown.ico') + ",phantomdraft.ico",
+        "/resource:" + os.path.join(ROOT_DIR, 'wraithdown.html') + ",wraithdown.html",
+        "/resource:" + os.path.join(ROOT_DIR, 'wraithdown.ico') + ",wraithdown.ico",
         "/resource:" + os.path.join(ROOT_DIR, 'marked.min.js') + ",vendor/marked.min.js",
         "/resource:" + os.path.join(ROOT_DIR, 'web', 'vendor', 'hljs.min.js') + ",vendor/hljs.min.js",
         "/resource:" + os.path.abspath(os.path.join(ROOT_DIR, 'web', 'vendor', 'mermaid.min.js')) + ",vendor/mermaid.min.js",
@@ -31,7 +31,7 @@ def build_exe() -> str:
         "/resource:" + os.path.abspath(os.path.join(ROOT_DIR, 'web', 'vendor', 'katex', 'auto-render.min.js')) + ",vendor/katex/auto-render.min.js",
         "/resource:" + os.path.abspath(os.path.join(ROOT_DIR, 'web', 'vendor', 'katex', 'katex.min.css')) + ",vendor/katex/katex.min.css",
         "/res:" + os.path.abspath(os.path.join(os.path.dirname(__file__), "WebView2Loader.dll")),
-        os.path.join(ROOT_DIR, "PhantomDraftApp.cs"),
+        os.path.join(ROOT_DIR, "WraithDownApp.cs"),
     ]
 
     result = subprocess.run(cmd, check=True)

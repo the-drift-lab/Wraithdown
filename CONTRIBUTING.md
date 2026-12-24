@@ -12,14 +12,14 @@ Thank you for your interest in contributing! Here's how to get started.
 ### Building from Source
 
 ```bash
-python build_phantom_draft.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
+python build_wraithdown.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
 ```
 
 The build script embeds all web assets as PE overlay resources within the executable using .NET Framework csc.exe:
 
 | Resource | Purpose |
 |----------|---------|
-| `phantomdraft.html` | Main UI HTML/CSS/JS bundle |
+| `wraithdown.html` | Main UI HTML/CSS/JS bundle |
 | `wraithdown.ico` | App icon and toolbar SVG logo resource |
 | `vendor/marked.min.js` | Markdown parser for preview pane |
 | `vendor/hljs.min.js` | Syntax highlighting (v11.9.0) |
@@ -29,16 +29,16 @@ The build script embeds all web assets as PE overlay resources within the execut
 ## File Structure
 
 ```
-├── phantomdraft.html          # Main UI HTML/CSS/JS bundle
-├── PhantomDraftApp.cs         # C# host code for WebView2 native integration
+├── wraithdown.html            # Main UI HTML/CSS/JS bundle
+├── WraithDownApp.cs           # C# host code for WebView2 native integration
 ├── web/vendor/                # Third-party libraries bundled with the app
 │   ├── hljs.min.js            # Syntax highlighting (v11.9.0)
 │   ├── mermaid.min.js         # Diagram rendering (v10.6.1)
-│   └── katex/*               # Math typesetting library + fonts
-├── build_phantom_draft.py     # Build script that creates WraithDown.exe
+│   └── katex/*                # Math typesetting library + fonts
+├── build_wraithdown.py        # Build script that creates WraithDown.exe
+├── README.md                  # Project overview and features
+├── LICENSE                    # MIT License terms
 └── .github/                   # GitHub configuration files
-    ├── README.md              # Project overview and features
-    ├── LICENSE                # MIT License terms
     └── screenshots/           # UI screenshot placeholders
 ```
 
@@ -72,7 +72,7 @@ WraithDown checks GitHub releases on first save in Settings:
 
 1. Build the executable:
    ```bash
-   python build_phantom_draft.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
+   python build_wraithdown.py  # Creates WraithDown.exe (~2.3 GB including embedded model)
    ```
 
 2. Launch and test features:
@@ -85,7 +85,7 @@ WraithDown checks GitHub releases on first save in Settings:
 
 ## Code Style Guidelines
 
-- Keep JavaScript modular within `phantomdraft.html` — use functions over global variables where possible
+- Keep JavaScript modular within `wraithdown.html` — use functions over global variables where possible
 - All localStorage keys should be prefixed with `wraithdown_` to avoid conflicts
 - Maintain consistency in naming: camelCase for JS variables/functions, PascalCase for CSS classes
 - Test on Windows 10/11 before submitting PRs
@@ -94,7 +94,7 @@ WraithDown checks GitHub releases on first save in Settings:
 
 1. Fork the repository and create a feature branch
 2. Make your changes following code style guidelines above
-3. Run `python build_phantom_draft.py` to verify executable builds successfully
+3. Run `python build_wraithdown.py` to verify executable builds successfully
 4. Submit pull request with clear description of changes
 5. Include screenshots or screen recording if UI changes are involved
 

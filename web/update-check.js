@@ -1,7 +1,7 @@
 // WraithDown Update Checker
 
 (function() {
-  const GITHUB_REPO = 'kmunozforti/wraithdown';
+  const GITHUB_REPO = 'the-drift-lab/Wraithdown';
   
   window.wraithdownCheckForUpdates = async function(currentVersion) {
     try {

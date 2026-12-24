@@ -5,14 +5,14 @@
 ## Installation:
 
 ### Simple Download (.exe only)  
-1. Download `WraithDown.exe` from [Releases](https://github.com/kmunozforti/wraithdown/releases/tag/v1.0.4) and double-click to run! 
+1. Download `WraithDown.exe` from [Releases](https://github.com/the-drift-lab/Wraithdown/releases) and double-click to run! 
 2. App extracts bundled resources on first launch — automatically creates Desktop & Start Menu shortcuts for you
 
-**That's it!** No other files needed, no Setup.bat required.
+**That's it!** No other files or separate installer needed.
 
 ### From Source
 ```bash
-python build_phantom_draft.py  # Creates WraithDown.exe (~2.3 GB with embedded model)
+python build_wraithdown.py  # Creates WraithDown.exe (~2.3 GB with embedded model)
 ```
 
 ## Features
@@ -43,10 +43,10 @@ Reorder editor/preview panes via Settings modal to match your workflow preferenc
 ```
 
 **File Structure:**
-- `phantomdraft.html`: Main HTML application (embedded in exe as managed resource)
-- `PhantomDraftApp.cs`: C# host code for WebView2 native integration
+- `wraithdown.html`: Main HTML application (embedded in exe as managed resource)
+- `WraithDownApp.cs`: C# host code for WebView2 native integration
 - `web/vendor/`: Third-party libraries bundled with the app
-- `build_phantom_draft.py`: Build script that creates WraithDown.exe
+- `build_wraithdown.py`: Build script that creates WraithDown.exe
 
 ## Update Checking
 
@@ -66,7 +66,7 @@ WraithDown checks GitHub releases on first save in Settings:
 
 ### Build Steps
 ```bash
-python build_phantom_draft.py
+python build_wraithdown.py
 # Output: WraithDown.exe (~2.3 GB including embedded Ghostwriter model)
 ```
 
@@ -74,7 +74,7 @@ The build script embeds all web assets as PE overlay resources within the execut
 
 | Resource | Purpose |
 |----------|---------|
-| `phantomdraft.html` | Main UI HTML/CSS/JS bundle |
+| `wraithdown.html` | Main UI HTML/CSS/JS bundle |
 | `wraithdown.ico` | App icon and toolbar SVG logo resource |
 | `vendor/marked.min.js` | Markdown parser for preview pane |
 | `vendor/hljs.min.js` | Syntax highlighting (v11.9.0) |
@@ -99,7 +99,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Support
 
-For issues, questions, or feature requests, please visit the [GitHub repository](https://github.com/kmunozforti/wraithdown).
+For issues, questions, or feature requests, please visit the [GitHub repository](https://github.com/the-drift-lab/Wraithdown).
 
 ---
 

@@ -1,10 +1,13 @@
 # Build outputs
 *.exe
 *.dll
+*.zip
 obj/
 bin/
 
 # Local development files
+__pycache__/
+*.pyc
 node_modules/
 .vscode/
 .idea/

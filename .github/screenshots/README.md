@@ -18,7 +18,7 @@ This directory will contain screenshots of WraithDown in action for the GitHub r
 ```
 
 ### Automated capture using C# host code (future feature):
-Add `--screenshot` flag to build_phantom_draft.py that launches app and uses WebView2's DevTools API to save PNG screenshots.
+Add `--screenshot` flag to `build_wraithdown.py` that launches app and uses WebView2's DevTools API to save PNG screenshots.
 
 ## Current files:
 *(none yet - run WraithDown.exe first)*

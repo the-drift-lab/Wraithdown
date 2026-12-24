@@ -171,7 +171,7 @@ def markdown_to_pdf(md_text, output_path, title='Document'):
     doc.build(story)
 
 def main():
-    parser = argparse.ArgumentParser(description='Scribe Markdown Exporter')
+    parser = argparse.ArgumentParser(description='WraithDown Markdown Exporter')
     parser.add_argument('--format', required=True, choices=['docx', 'pdf'])
     parser.add_argument('--input', required=True)
     parser.add_argument('--output', required=True)
